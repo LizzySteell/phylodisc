@@ -1,2 +1,53 @@
 #### 30-Nov-2026
 ### In development function; needs testing.
+
+#' BEAST2 charset block from homoplasy bins
+#'
+#' Writes a NEXUS `assumptions` block containing one `charset` per homoplasy
+#' bin, which BEAUti 2 reads when the NEXUS file is imported so that each bin
+#' can be given its own site model. Consecutive characters are written as
+#' ranges (e.g. `1-3 7`).
+#'
+#' Character numbers must match the column numbers of the matrix in the NEXUS
+#' file that BEAUti will read. If invariant characters were removed before
+#' calculating RHI, supply the `excluded` argument to [homoplasy_bin()] so
+#' that the original numbering is kept.
+#'
+#' @param homoplasy_bins Output from [homoplasy_bin()].
+#' @param prefix Prefix for charset names.
+#' @param file Optional path to a NEXUS file. If supplied, the block is
+#'   appended to the end of the file; otherwise it is only printed.
+#' @return The block as a character vector, invisibly. It is also printed.
+#' @seealso [mrbayes_partition_block()]
+#' @examples
+#' bins <- list(bins = list(`[0,0.5)` = c("1", "2", "3", "7"),
+#'                          `[0.5,1]` = c("4", "5", "6")))
+#' beast_partition_block(bins)
+#' @section AI use:
+#' This function was written with GitHub Copilot (Claude Sonnet 5.5), modelled
+#' on [mrbayes_partition_block()]; see `AI_USE.md`.
+#' @export
+beast_partition_block <- function(homoplasy_bins, prefix = "bin", file = NULL) {
+  bins <- homoplasy_bins$bins
+  if (length(bins) == 0) stop("No bins found in 'homoplasy_bins'.")
+
+  # Collapse sorted integers into "a-b" ranges and single numbers
+  as_ranges <- function(x) {
+    x <- sort(unique(x))
+    runs <- split(x, cumsum(c(1, diff(x) != 1)))
+    paste(vapply(runs, function(r) {
+      if (length(r) > 1) paste0(min(r), "-", max(r)) else as.character(r)
+    }, character(1)), collapse = " ")
+  }
+
+  lines <- vapply(seq_along(bins), function(i) {
+    chars <- suppressWarnings(as.integer(bins[[i]]))
+    if (anyNA(chars)) stop("Bin ", i, " has character names that are not integers.")
+    label <- gsub("^_+|_+$", "", gsub("[^A-Za-z0-9.]+", "_", names(bins)[i]))
+    sprintf("\tcharset %s%d_%s = %s;", prefix, i, label, as_ranges(chars))
+  }, character(1))
+
+  block <- c("begin assumptions;", lines, "end;")
+  cat(paste(block, collapse = "\n"), "\n", sep = "")
+  if (!is.null(file)) cat("\n", paste(block, collapse = "\n"), "\n", sep = "", file = file, append = TRUE)
+  invisible(block)
