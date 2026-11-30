@@ -17,12 +17,13 @@ The notes on GPT-4.1, GPT-5 mini and unnamed models come from the author's
 comments in the original function files in `functions/`. They have been
 carried over without change.
 
-## What the author did
+## What the author (Lizzy Steell) did
 
-- Wrote the original functions and the analyses that use them.
+- Designed the rationale behind the functions, wrote the original functions and the scripts for the analyses that use them.
 - Edited the Copilot-generated `mrbayes_partition_block()` by hand.
 - Fixed bugs in the original `RHI.char` and compared old and new `rhi()` output
   on the same dataset with `set.seed`.
+- Reviewed all code written by Co-Pilot. Code has never been pushed without reviewing by a human, and all functions have been tested by a human in R.
 
 ## Dates
 
