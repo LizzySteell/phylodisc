@@ -51,3 +51,4 @@ beast_partition_block <- function(homoplasy_bins, prefix = "bin", file = NULL) {
   cat(paste(block, collapse = "\n"), "\n", sep = "")
   if (!is.null(file)) cat("\n", paste(block, collapse = "\n"), "\n", sep = "", file = file, append = TRUE)
   invisible(block)
+}
